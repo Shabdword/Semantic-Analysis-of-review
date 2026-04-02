@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentimentScope — IMDB Movie Review Sentiment Analysis</title>
+    <meta name="description" content="Interactive sentiment analysis of movie reviews using Machine Learning. Analyze any review in real-time with Naive Bayes, Logistic Regression, and SVM models.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Particle Canvas Background -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="nav-logo">
+                <span class="logo-icon">🎬</span>
+                <span class="logo-text">SentimentScope</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#predictor" class="nav-link">Analyzer</a></li>
+                <li><a href="#overview" class="nav-link">Overview</a></li>
+                <li><a href="#dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="#matrices" class="nav-link">Matrices</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+            </ul>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🤖 Machine Learning Project</div>
+            <h1 class="hero-title">
+                <span class="hero-line">Sentiment</span>
+                <span class="hero-line gradient-text">Analysis</span>
+                <span class="hero-line">of Movie Reviews</span>
+            </h1>
+            <p class="hero-subtitle" id="hero-subtitle"></p>
+            <div class="hero-cta">
+                <a href="#predictor" class="btn btn-primary">
+                    <span>Try Live Analyzer</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <a href="#dashboard" class="btn btn-secondary">View Results</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number" data-count="20000">0</span>
+                    <span class="hero-stat-label">Reviews Analyzed</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number" data-count="3">0</span>
+                    <span class="hero-stat-label">ML Models</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number" data-count="6">0</span>
+                    <span class="hero-stat-label">Experiments</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Live Predictor Section -->
+    <section id="predictor">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Interactive</span>
+                <h2 class="section-title">Live Sentiment <span class="gradient-text">Analyzer</span></h2>
+                <p class="section-desc">Type or paste any movie review and our ML model will predict its sentiment in real-time</p>
+            </div>
+
+            <div class="predictor-grid">
+                <div class="predictor-input-card glass-card">
+                    <div class="card-header">
+                        <div class="card-icon">✍️</div>
+                        <h3>Enter Your Review</h3>
+                    </div>
+                    <textarea id="review-input" placeholder="e.g., This movie was absolutely brilliant! The acting was superb and the storyline kept me on the edge of my seat throughout..."></textarea>
+                    <div class="input-footer">
+                        <span class="word-count" id="word-count">0 words</span>
+                        <div class="input-actions">
+                            <button class="btn-icon" id="clear-btn" title="Clear">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            </button>
+                            <button class="btn-icon" id="sample-btn" title="Load sample review">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-analyze" id="analyze-btn">
+                        <span class="btn-text">Analyze Sentiment</span>
+                        <span class="btn-loader" id="btn-loader"></span>
+                    </button>
+                </div>
+
+                <div class="predictor-result-card glass-card" id="result-card">
+                    <div class="result-placeholder" id="result-placeholder">
+                        <div class="placeholder-icon">🎯</div>
+                        <p>Enter a review and click <strong>Analyze</strong> to see the prediction</p>
+                    </div>
+                    <div class="result-content" id="result-content" style="display:none;">
+                        <div class="result-sentiment" id="result-sentiment">
+                            <span class="sentiment-emoji" id="sentiment-emoji">😊</span>
+                            <span class="sentiment-label" id="sentiment-label">Positive</span>
+                        </div>
+                        <div class="confidence-section">
+                            <div class="confidence-header">
+                                <span>Confidence</span>
+                                <span class="confidence-value" id="confidence-value">0%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidence-fill"></div>
+                            </div>
+                        </div>
+                        <div class="probability-bars">
+                            <div class="prob-item">
+                                <div class="prob-label">
+                                    <span class="prob-dot positive"></span>
+                                    <span>Positive</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar positive" id="pos-bar"></div>
+                                </div>
+                                <span class="prob-value" id="pos-value">0%</span>
+                            </div>
+                            <div class="prob-item">
+                                <div class="prob-label">
+                                    <span class="prob-dot negative"></span>
+                                    <span>Negative</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar negative" id="neg-bar"></div>
+                                </div>
+                                <span class="prob-value" id="neg-value">0%</span>
+                            </div>
+                        </div>
+                        <div class="result-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Words</span>
+                                <span class="meta-value" id="meta-words">0</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Processed</span>
+                                <span class="meta-value" id="meta-processed">0</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Model</span>
+                                <span class="meta-value">LogReg</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Methodology</span>
+                <h2 class="section-title">Project <span class="gradient-text">Overview</span></h2>
+                <p class="section-desc">Understanding the pipeline from raw reviews to sentiment predictions</p>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-card glass-card reveal-card" style="--delay: 0">
+                    <div class="overview-icon">📊</div>
+                    <h3>Dataset</h3>
+                    <p>IMDB Dataset with <strong>~20,000</strong> movie reviews, balanced between positive and negative sentiments. A stratified subset of 5,000 is used for training.</p>
+                </div>
+                <div class="overview-card glass-card reveal-card" style="--delay: 1">
+                    <div class="overview-icon">🧹</div>
+                    <h3>Preprocessing</h3>
+                    <p>HTML tag removal, lowercasing, special character removal, stopword filtering, and minimum word length filtering to clean raw reviews.</p>
+                </div>
+                <div class="overview-card glass-card reveal-card" style="--delay: 2">
+                    <div class="overview-icon">🔢</div>
+                    <h3>Feature Extraction</h3>
+                    <p>Two vectorization methods: <strong>Bag of Words (BoW)</strong> and <strong>TF-IDF</strong>, each extracting the top 5,000 features from the corpus.</p>
+                </div>
+                <div class="overview-card glass-card reveal-card" style="--delay: 3">
+                    <div class="overview-icon">🧠</div>
+                    <h3>Models</h3>
+                    <p>Three classifiers: <strong>Naive Bayes</strong>, <strong>Logistic Regression</strong>, and <strong>SVM</strong> (LinearSVC) — each tested with both feature sets.</p>
+                </div>
+                <div class="overview-card glass-card reveal-card" style="--delay: 4">
+                    <div class="overview-icon">📏</div>
+                    <h3>Evaluation</h3>
+                    <p>Models evaluated on <strong>Accuracy</strong>, <strong>Precision</strong>, <strong>Recall</strong>, and <strong>F1-Score</strong>. 75-25 train-test split with stratification.</p>
+                </div>
+                <div class="overview-card glass-card reveal-card" style="--delay: 5">
+                    <div class="overview-icon">🏆</div>
+                    <h3>Best Model</h3>
+                    <p><strong>Logistic Regression + TF-IDF</strong> achieves the best overall performance and is used for the live predictor on this site.</p>
+                </div>
+            </div>
+
+            <!-- Dataset Distribution -->
+            <div class="dataset-section">
+                <div class="dataset-chart-card glass-card">
+                    <h3>Dataset Distribution</h3>
+                    <div class="chart-container-small">
+                        <canvas id="dataset-chart"></canvas>
+                    </div>
+                </div>
+                <div class="dataset-stats-card glass-card">
+                    <h3>Quick Stats</h3>
+                    <div class="stats-list">
+                        <div class="stat-row">
+                            <span class="stat-label">Total Reviews</span>
+                            <span class="stat-value" id="stat-total">—</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Training Subset</span>
+                            <span class="stat-value" id="stat-subset">—</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Train Split</span>
+                            <span class="stat-value" id="stat-train">—</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Test Split</span>
+                            <span class="stat-value" id="stat-test">—</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Feature Dim</span>
+                            <span class="stat-value">5,000</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Models Trained</span>
+                            <span class="stat-value">6</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Results</span>
+                <h2 class="section-title">Performance <span class="gradient-text">Dashboard</span></h2>
+                <p class="section-desc">Comprehensive comparison of all model-feature combinations</p>
+            </div>
+
+            <!-- Results Table -->
+            <div class="results-table-card glass-card">
+                <h3>📋 Complete Results Table</h3>
+                <div class="table-wrapper">
+                    <table id="results-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Features</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-card glass-card">
+                    <h3>Accuracy Comparison</h3>
+                    <div class="chart-container">
+                        <canvas id="accuracy-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card glass-card">
+                    <h3>F1-Score Comparison</h3>
+                    <div class="chart-container">
+                        <canvas id="f1-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card glass-card">
+                    <h3>Precision vs Recall (TF-IDF)</h3>
+                    <div class="chart-container">
+                        <canvas id="prec-recall-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card glass-card">
+                    <h3>Metric Summary Heatmap (TF-IDF)</h3>
+                    <div class="heatmap-container" id="heatmap-container">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confusion Matrices Section -->
+    <section id="matrices">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Analysis</span>
+                <h2 class="section-title">Confusion <span class="gradient-text">Matrices</span></h2>
+                <p class="section-desc">Visual breakdown of model predictions vs actual labels (TF-IDF)</p>
+            </div>
+            <div class="matrices-grid" id="matrices-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Details</span>
+                <h2 class="section-title">About the <span class="gradient-text">Project</span></h2>
+            </div>
+            <div class="about-grid">
+                <div class="about-card glass-card">
+                    <h3>🎯 Objective</h3>
+                    <p>Build and compare multiple machine learning models for binary sentiment classification of movie reviews, evaluating the effectiveness of different feature extraction techniques.</p>
+                </div>
+                <div class="about-card glass-card">
+                    <h3>⚙️ Tech Stack</h3>
+                    <div class="tech-badges">
+                        <span class="badge">Python</span>
+                        <span class="badge">scikit-learn</span>
+                        <span class="badge">Pandas</span>
+                        <span class="badge">NumPy</span>
+                        <span class="badge">Flask</span>
+                        <span class="badge">Chart.js</span>
+                        <span class="badge">HTML/CSS/JS</span>
+                    </div>
+                </div>
+                <div class="about-card glass-card">
+                    <h3>📂 Dataset Source</h3>
+                    <p>IMDB Movie Review Dataset — a widely-used benchmark dataset for sentiment analysis containing movie reviews labeled as positive or negative.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">SentimentScope — ML Sentiment Analysis Project</p>
+                <p class="footer-sub">Built with 🎬 and Machine Learning</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
